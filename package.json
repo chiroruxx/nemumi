@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@lhci/cli": "0.16.1",
     "knip": "6.52.0",
     "lefthook": "^2.3.1",

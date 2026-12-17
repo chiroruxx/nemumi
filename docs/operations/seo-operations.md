@@ -1,6 +1,6 @@
 # SEO 運用
 
-**ステータス: 未着手**
+初回設定のプロジェクト上のステータスは完了。各項目の実施結果はこの文書に記録していない。
 
 ## 目的
 
@@ -8,7 +8,7 @@
 
 ## 初回設定
 
-Step 6 の変更を本番へデプロイした後に実施する（[個人サイト作成 Step 6・7](./create-site.md)）。
+[個人サイト作成](../projects/create-site/README.md) の SEO 対応を本番へデプロイした後に実施する。
 
 - [ ] Google Search Console にドメイン プロパティ `nemumi.dev` を追加する。
 - [ ] Search Console が提示する DNS TXT レコードを Cloudflare DNS に登録して、所有権を確認する。

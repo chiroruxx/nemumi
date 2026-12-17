@@ -11,6 +11,7 @@
 ## Markdown
 
 - Markdown ファイルを作成・編集したら、`mise run format` で整形し、`mise run lint` で確認する。
+- `docs/projects/` の文書を作成・編集するときは、[プロジェクト文書のルール](docs/projects/README.md) を参照する。
 
 ## ADR
 

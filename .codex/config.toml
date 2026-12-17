@@ -1,12 +1,14 @@
 #:schema https://developers.openai.com/codex/config-schema.json
 
+model = "gpt-6.3-astra"
+
 # Keep Codex-specific collaboration guidance out of AGENTS.md, which applies to all coding agents.
 developer_instructions = """
-For repository work, coordinate and review the task; delegate implementation and execution to Luna subagents, then verify their changes before reporting.
+For repository work, define the scope and acceptance criteria, coordinate delegated work, and verify the result before reporting.
+Delegate documentation-only drafting and editing based on agreed decisions to document-writer. Keep responsibility for requirements and design decisions.
+Delegate code changes and their tests to implementer, including documentation that must stay in sync with the code.
+For independent reviews, use local-reviewer and follow the local-review skill. Provide the review scope and the applicable section of the skill. Assign the review to a separate agent from the one that produced the work.
 """
-
-[agents]
-default_subagent_model = "gpt-6-luna"
 
 [mcp_servers.phpstorm]
 url = "http://127.0.0.1:64442/stream"

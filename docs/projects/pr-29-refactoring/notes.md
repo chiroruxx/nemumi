@@ -1,13 +1,13 @@
-# PR #29 リファクタリング候補
+# PR #29 のリファクタリング 作業メモ
 
 対象: [PR #29 — feat: automate external content synchronization and pruning](https://github.com/chiroruxx/nemumi/pull/29)。
 確認日: 2026-10-13。PR #29 の比較元は `5340f47693dd1c39598c5ffb7167c2ad29bb260a`、比較先は
 `957c922e39d330f99bb5d1abcc42525ffd55a5ac`。PR #29 は実装開始時の main `d4c4599` にマージ済み。
 23 ファイル、追加 2,039 行・削除 22 行の差分と、既存のコンテンツ定義・関連 ADR を確認した。
 
-以下は **30 件の改善候補**と、6段階の実装・検証記録である。候補欄の「現状」は初回レビュー時点の指摘を残しており、現在の対応状況は末尾の「6
-PR の追跡」を参照する。
-同期・削除の運用は [コンテンツ自動更新](auto-update.md) を参照する。
+以下は **30 件の改善候補**と、6段階の実装・検証記録である。候補欄の実装・マージ状況は当時の記録。各 PR のマージ状況は「6 PR の追跡」を参照する。
+プロジェクトの完了状況は [概要](README.md)、同期・削除の運用は [コンテンツ自動更新の運用](../../operations/auto-update.md) を参照する。
+候補欄の旧パスと行番号は、レビュー対象だった PR 内の文書を指す。
 自動 PR の停止・再開ガードと手動コミットの確認は、その後廃止した。
 候補一覧のコード行番号はレビュー時の比較先 `957c922` に対する参照であり、各 PR は PR #29 を含む main `d4c4599` から順に積み上げる。
 
@@ -429,27 +429,29 @@ PR の追跡」を参照する。
 
 ### 6 PR の追跡
 
+コード・テスト検証と本番運用確認欄は PR 作成時点の記録。現在の反映状況は main の履歴で確認した。
+
 各 PR の実装後に、リンクと実施した検証結果を記入する。未実施の検証欄は空欄のままにし、コード上の確認と外部運用の実績を混同しない。本番の
 workflow 実行は当該 PR 群の merge 後に確認するチェックリストであり、今回の PR 作成完了条件ではない。
 
-| 段階 | PR                                                 | PR 内のコード・テスト検証結果                                                                                                                                             | merge 後の本番運用確認・結果 | 状態                   |
-| ---- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------- |
-| 1    | [#37](https://github.com/chiroruxx/nemumi/pull/37) | 先行4件 RED、format・lint・check、全29テスト成功。GitHub CI・Lighthouse 成功                                                                                              | 未実施                       | PR作成済み（未マージ） |
-| 2    | [#38](https://github.com/chiroruxx/nemumi/pull/38) | 先行2件 RED、全31件、format・lint・check・test成功                                                                                                                        | 未実施                       | PR作成済み（未マージ） |
-| 3    | [#39](https://github.com/chiroruxx/nemumi/pull/39) | 変更前31件 GREEN、境界テスト先行、全42件・format・lint・check・GitHub CI・Lighthouse 成功                                                                                 | 未実施                       | PR作成済み（未マージ） |
-| 4    | [#40](https://github.com/chiroruxx/nemumi/pull/40) | 変更前42件 GREEN、締切・レポート回帰 RED→GREEN、全66件・format・lint・check・GitHub CI・Lighthouse 成功                                                                   | 未実施                       | PR作成済み（未マージ） |
-| 5    | [#44](https://github.com/chiroruxx/nemumi/pull/44) | CLI・API・表示の先行 RED→GREEN、全115件・format・lint・check 成功。workflow 構造4件・actionlint 検証成功、GitHub CI・Lighthouse・Workers Builds 成功                      | 未実施                       | PR作成済み（未マージ） |
-| 6    | [#45](https://github.com/chiroruxx/nemumi/pull/45) | AST/探索/runner の先行 RED→GREEN、残契約追加、全132件・format・lint・check・本番 build 成功。CI は [PR checks](https://github.com/chiroruxx/nemumi/pull/45/checks) を参照 | 未実施                       | PR作成済み（未マージ） |
+| 段階 | PR                                                 | PR 内のコード・テスト検証結果                                                                                                                                             | merge 後の本番運用確認・結果 | 状態          |
+| ---- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------- |
+| 1    | [#37](https://github.com/chiroruxx/nemumi/pull/37) | 先行4件 RED、format・lint・check、全29テスト成功。GitHub CI・Lighthouse 成功                                                                                              | 未実施                       | main 反映済み |
+| 2    | [#38](https://github.com/chiroruxx/nemumi/pull/38) | 先行2件 RED、全31件、format・lint・check・test成功                                                                                                                        | 未実施                       | main 反映済み |
+| 3    | [#39](https://github.com/chiroruxx/nemumi/pull/39) | 変更前31件 GREEN、境界テスト先行、全42件・format・lint・check・GitHub CI・Lighthouse 成功                                                                                 | 未実施                       | main 反映済み |
+| 4    | [#40](https://github.com/chiroruxx/nemumi/pull/40) | 変更前42件 GREEN、締切・レポート回帰 RED→GREEN、全66件・format・lint・check・GitHub CI・Lighthouse 成功                                                                   | 未実施                       | main 反映済み |
+| 5    | [#44](https://github.com/chiroruxx/nemumi/pull/44) | CLI・API・表示の先行 RED→GREEN、全115件・format・lint・check 成功。workflow 構造4件・actionlint 検証成功、GitHub CI・Lighthouse・Workers Builds 成功                      | 未実施                       | main 反映済み |
+| 6    | [#45](https://github.com/chiroruxx/nemumi/pull/45) | AST/探索/runner の先行 RED→GREEN、残契約追加、全132件・format・lint・check・本番 build 成功。CI は [PR checks](https://github.com/chiroruxx/nemumi/pull/45/checks) を参照 | 未実施                       | main 反映済み |
 
 全段階の実装は GPT-6 Luna のサブエージェントに委任し、親エージェントが候補の割当・先行テスト・レビュー・検証結果を管理した。全
-PR はレビュー可能な状態で開き、GitHub native stack #46 に登録済み。stack 全体を最新 main に rebase 済み。merge と本番運用確認は未実施。
+PR はレビュー可能な状態で開き、GitHub native stack #46 に登録済み。stack 全体を当時の最新 main に rebase した。本番運用確認は PR 作成時点では未実施。
 
 コード・テスト検証には実行したコマンドと結果を記載する。merge 後チェックリストには対象 workflow・実行リンクまたは記録・結果を記載する。PR
 作成時点では本番運用確認を「未実施」とし、テスト成功だけで確認済みとはしない。
 
 #### merge 後チェックリスト
 
-このチェックリストは6件の PR が merge された後に実施する。本番確認の許可・実施は今回の PR 作成依頼には含まれない。
+PR 作成時に、6 件のマージ後に確認する項目として作成した。当時は本番確認を実施しておらず、その後の実施結果はこの記録に含まれていない。
 
 | 確認項目                                  | 実施条件                             | 結果   |
 | ----------------------------------------- | ------------------------------------ | ------ |

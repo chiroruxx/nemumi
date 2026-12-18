@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import { collectSlackActivities } from '../scripts/lib/slack-activities.ts';
 
 const valid =
-  '日時: 2024-02-29\nタグ: 登壇　\t 勉強会 Go\n内容: A &amp; B: イベント\nリンク: <https://example.com/?a=1&amp;b=2|案内>';
+  '活動投稿\n日時: 2024-02-29\nタグ: 登壇　\t 勉強会 Go\n内容: A &amp; B: イベント\nリンク: <https://example.com/?a=1&amp;b=2|案内>';
 function message(text: string, ts = '123.456') {
   return { type: 'message', text, ts };
 }
@@ -14,7 +14,7 @@ const options = {
   existingBranches: new Set<string>(),
 };
 
-test('collects direct posts across pages and reports invalid posts alongside valid YAML', async () => {
+test('collects marked posts across pages and reports invalid posts alongside valid YAML', async () => {
   const result = await collectSlackActivities({
     ...options,
     fetch: async (input) => {
@@ -30,7 +30,7 @@ test('collects direct posts across pages and reports invalid posts alongside val
             { ...message('reply'), thread_ts: '100.0' },
             { ...message('join'), subtype: 'channel_join' },
             { ...message('bot'), bot_id: 'B123' },
-            message('invalid', '122.000'),
+            message('活動投稿\ninvalid', '122.000'),
           ],
           has_more: true,
           response_metadata: { next_cursor: 'next' },
@@ -39,7 +39,10 @@ test('collects direct posts across pages and reports invalid posts alongside val
       return Response.json({
         ok: true,
         messages: [
-          message('日時:2026-12-17\nタグ:\n内容: 参加\nリンク:', '121.111'),
+          message(
+            '活動投稿\n日時:2026-12-17\nタグ:\n内容: 参加\nリンク:',
+            '121.111',
+          ),
         ],
       });
     },
@@ -71,6 +74,8 @@ test('collects direct posts across pages and reports invalid posts alongside val
 
 test('rejects malformed templates, dates, empty fields and invalid links', async () => {
   const invalid = [
+    '活動投稿',
+    '活動投稿\n',
     valid.replace('日時:', '日時：'),
     valid.replace('タグ:', '内容:'),
     valid.replace('2024-02-29', '2026-02-29'),
@@ -95,7 +100,7 @@ test('rejects malformed templates, dates, empty fields and invalid links', async
 });
 
 test('retries invalid posts until corrected and ignores edits after PR creation', async () => {
-  let text = 'invalid';
+  let text = '活動投稿\ninvalid';
   const fetch = async () =>
     Response.json({ ok: true, messages: [message(text)] });
   const existingBranches = new Set<string>();
@@ -106,7 +111,7 @@ test('retries invalid posts until corrected and ignores edits after PR creation'
   text = valid;
   const { changes } = await collect();
   existingBranches.add(changes[0].branch);
-  text = 'invalid again';
+  text = '活動投稿\ninvalid again';
   assert.deepEqual(await collect(), { changes: [], errors: [] });
 });
 
@@ -132,5 +137,34 @@ test('rejects channel IDs that cannot be used in activity paths', async () => {
       fetch: async () =>
         Response.json({ ok: true, messages: [message(valid)] }),
     }),
+  );
+});
+
+test('selects only an exact first line regardless of Slack metadata', async () => {
+  const result = await collectSlackActivities({
+    ...options,
+    fetch: async () =>
+      Response.json({
+        ok: true,
+        messages: [
+          message('雑談'),
+          message(valid.replace('活動投稿\n', '')),
+          message(`案内\n${valid}`),
+          message(` ${valid}`),
+          message(valid.replace('活動投稿', '活動投稿 ')),
+          message(valid.replace('活動投稿', '活動投稿例')),
+          {
+            ...message(valid.replaceAll('\n', '\r\n'), '124.001'),
+            bot_id: 'B123',
+            subtype: 'bot_message',
+          },
+          { ...message(valid, '125.002'), thread_ts: '124.001' },
+        ],
+      }),
+  });
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(
+    result.changes.map((change) => change.branch),
+    ['automation/slack-C123-124.001', 'automation/slack-C123-125.002'],
   );
 });

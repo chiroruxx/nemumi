@@ -12,10 +12,6 @@ const history = z.object({
     z.object({
       ts: z.string().regex(/^\d+\.\d+$/),
       text: z.string().default(''),
-      type: z.string(),
-      subtype: z.string().optional(),
-      thread_ts: z.string().optional(),
-      bot_id: z.string().optional(),
     }),
   ),
   has_more: z.boolean().optional(),
@@ -34,12 +30,10 @@ function decodeSlack(text: string) {
 class InvalidActivityError extends Error {}
 
 function parseActivity(text: string) {
-  const match = /^日時:(.*)\nタグ:(.*)\n内容:(.*)\nリンク:(.*)$/.exec(
-    text.replaceAll('\r\n', '\n'),
-  );
+  const match = /^日時:(.*)\nタグ:(.*)\n内容:(.*)\nリンク:(.*)$/.exec(text);
   if (!match)
     throw new InvalidActivityError(
-      '4 行の項目名・順序・半角コロンを確認してください',
+      '「活動投稿」に続く 4 行の項目名・順序・半角コロンを確認してください',
     );
   const [, date, tags, content, link] = match.map((value) => value.trim());
   if (!z.iso.date().safeParse(date).success)
@@ -83,16 +77,11 @@ type Options = {
   fetch?: typeof fetch;
 };
 
-type Message = z.infer<typeof history>['messages'][number];
-
-// 入退室通知やボット投稿、スレッド返信を活動の入力不備として毎回報告しないようにする。
-function isDirectPost(message: Message) {
-  return (
-    message.type === 'message' &&
-    !message.bot_id &&
-    !message.subtype &&
-    (!message.thread_ts || message.thread_ts === message.ts)
-  );
+function* activityPosts(messages: z.infer<typeof history>['messages']) {
+  for (const { ts, text } of messages) {
+    const [firstLine, ...body] = text.split(/\r?\n/);
+    if (firstLine === '活動投稿') yield { ts, text: body.join('\n') };
+  }
 }
 
 async function* readPosts(options: Options) {
@@ -110,7 +99,7 @@ async function* readPosts(options: Options) {
       })
       .json();
     const page = history.parse(response);
-    yield* page.messages.filter(isDirectPost);
+    yield* activityPosts(page.messages);
     cursor = page.response_metadata?.next_cursor ?? '';
     if (page.has_more && !cursor)
       throw new Error('Slack の次ページを取得できません');

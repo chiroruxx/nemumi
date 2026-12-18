@@ -4,7 +4,7 @@
 
 ## 実装時の確認事項
 
-- Slack の Bot Token とチャンネル ID で [conversations.history](https://docs.slack.dev/reference/methods/conversations.history/) を呼ぶ。チャンネル名は任意。投稿者の直接投稿を対象とし、入退室通知などのイベントを除く。
+- Slack の Bot Token とチャンネル ID で [conversations.history](https://docs.slack.dev/reference/methods/conversations.history/) を呼ぶ。チャンネル名は任意。履歴に含まれるメッセージは、投稿者や種別を問わず 1 行目の「活動投稿」で識別する。
 - Slack API が返すリンク表記（例 `<https://example.com/event>`）を URL に戻す。項目名直後の半角コロンで値を切り出し、URL 内のコロンは残す。
 - 日時は `startDate`、タグは `types`、内容は `title`、リンクは `url` に対応する。タグは半角・全角スペースで分割し、空要素を除く。[共通スキーマ](../../../src/config/content-schema.ts) と [活動記録の定義](../../../src/content.config.ts) を参照する。
 - [既存の PR 作成アクション](../../../.github/actions/content-pull-request/action.yml) を使う場合は、投稿ごとにブランチを分け、`add-paths` にその投稿の YAML だけを指定する。`auto-merge` は無効にする。既存の GitHub App で通常の PR を直接作成し、Issue の作成や権限追加は不要。
@@ -23,5 +23,5 @@
 ## 未採用候補
 
 - 日付と内容だけの 1 行投稿、複数行の説明、空欄の項目の省略。
-- スレッドでの受付、案内の定期再投稿、Slack への処理結果の通知。
+- スレッド返信の個別取得、案内の定期再投稿、Slack への処理結果の通知。
 - 取り込み後の編集の自動反映、複数投稿をまとめた PR、Issue を経由した Copilot への依頼。

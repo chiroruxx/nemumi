@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import ky from 'ky';
 import { stringify } from 'yaml';
 import { z } from 'zod';
@@ -32,15 +31,23 @@ function decodeSlack(text: string) {
     .replace(/&amp;/g, '&');
 }
 
+class InvalidActivityError extends Error {}
+
 function parseActivity(text: string) {
   const match = /^日時:(.*)\nタグ:(.*)\n内容:(.*)\nリンク:(.*)$/.exec(
     text.replaceAll('\r\n', '\n'),
   );
-  if (!match) return '4 行の項目名・順序・半角コロンを確認してください';
+  if (!match)
+    throw new InvalidActivityError(
+      '4 行の項目名・順序・半角コロンを確認してください',
+    );
   const [, date, tags, content, link] = match.map((value) => value.trim());
   if (!z.iso.date().safeParse(date).success)
-    return '日時には実在する日付を YYYY-MM-DD で指定してください';
-  if (!nonBlankString.safeParse(content).success) return '内容が空です';
+    throw new InvalidActivityError(
+      '日時には実在する日付を YYYY-MM-DD で指定してください',
+    );
+  if (!nonBlankString.safeParse(content).success)
+    throw new InvalidActivityError('内容が空です');
 
   const rawUrl = /^<([^|<>]+)(?:\|[^<>]*)?>$/.exec(link)?.[1] ?? link;
   const url = decodeSlack(rawUrl);
@@ -50,7 +57,9 @@ function parseActivity(text: string) {
       !/^https?:\/\//i.test(url) ||
       /[\s<>]/.test(url))
   ) {
-    return 'リンクには有効な HTTP または HTTPS の URL を指定してください';
+    throw new InvalidActivityError(
+      'リンクには有効な HTTP または HTTPS の URL を指定してください',
+    );
   }
   return {
     startDate: date,
@@ -76,6 +85,7 @@ type Options = {
 
 type Message = z.infer<typeof history>['messages'][number];
 
+// 入退室通知やボット投稿、スレッド返信を活動の入力不備として毎回報告しないようにする。
 function isDirectPost(message: Message) {
   return (
     message.type === 'message' &&
@@ -86,12 +96,16 @@ function isDirectPost(message: Message) {
 }
 
 async function* readPosts(options: Options) {
+  const channel = z
+    .string()
+    .regex(/^[A-Z0-9]+$/)
+    .parse(options.channel);
   let cursor = '';
   do {
     const response = await ky
       .get('https://slack.com/api/conversations.history', {
         headers: { Authorization: `Bearer ${options.token}` },
-        searchParams: { channel: options.channel, limit: 200, cursor },
+        searchParams: { channel, limit: 200, cursor },
         fetch: options.fetch ?? globalThis.fetch,
       })
       .json();
@@ -103,18 +117,19 @@ async function* readPosts(options: Options) {
   } while (cursor);
 }
 
-function prepareChange(options: Options, message: Message) {
-  const id = createHash('sha256')
-    .update(`${options.channel}:${message.ts}`)
-    .digest('hex')
-    .slice(0, 24);
-  const branch = `automation/slack-${id}`;
-  if (options.existingBranches.has(branch)) return;
-  const activity = parseActivity(message.text);
-  if (typeof activity === 'string') return `${message.ts} ${activity}`;
+function activityTarget(channel: string, ts: string) {
+  const id = `${channel}-${ts}`;
+  return { id, branch: `automation/slack-${id}` };
+}
+
+function prepareChange(
+  target: ReturnType<typeof activityTarget>,
+  text: string,
+): ActivityChange {
+  const activity = parseActivity(text);
   return {
-    branch,
-    file: `src/content/activities/${activity.startDate}-${id}.yaml`,
+    branch: target.branch,
+    file: `src/content/activities/${activity.startDate}-${target.id}.yaml`,
     yaml: Buffer.from(stringify(activity)).toString('base64'),
   };
 }
@@ -123,9 +138,14 @@ export async function collectSlackActivities(options: Options) {
   const changes = new Map<string, ActivityChange>();
   const errors: string[] = [];
   for await (const message of readPosts(options)) {
-    const change = prepareChange(options, message);
-    if (typeof change === 'string') errors.push(change);
-    else if (change) changes.set(change.branch, change);
+    const target = activityTarget(options.channel, message.ts);
+    if (options.existingBranches.has(target.branch)) continue;
+    try {
+      changes.set(target.id, prepareChange(target, message.text));
+    } catch (error) {
+      if (!(error instanceof InvalidActivityError)) throw error;
+      errors.push(`${message.ts} ${error.message}`);
+    }
   }
   return { changes: [...changes.values()], errors };
 }

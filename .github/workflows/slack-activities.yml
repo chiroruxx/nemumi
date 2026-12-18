@@ -16,7 +16,7 @@ concurrency:
 jobs:
   collect:
     if: vars.SLACK_CHANNEL_ID != ''
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     outputs:
       changes: ${{ steps.collect.outputs.changes }}
@@ -45,7 +45,7 @@ jobs:
     name: Publish ${{ matrix.activity.file }}
     needs: collect
     if: needs.collect.outputs.changes != '[]' && needs.collect.outputs.changes != ''
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -96,7 +96,7 @@ jobs:
     if: >-
       ${{ !cancelled() && needs.collect.result == 'success' &&
       (needs.collect.outputs.invalid != '0' || needs.collect.outputs.changes == '') }}
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-slim
     steps:
       - name: Fail after processing valid posts
         run: |

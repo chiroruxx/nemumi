@@ -46,9 +46,10 @@ test('collects direct posts across pages and reports invalid posts alongside val
   });
   assert.equal(result.changes.length, 2);
   assert.notEqual(result.changes[0].branch, result.changes[1].branch);
-  assert.match(
+  assert.equal(result.changes[0].branch, 'automation/slack-C123-123.456');
+  assert.equal(
     result.changes[0].file,
-    /^src\/content\/activities\/2024-02-29-[a-f0-9]+\.yaml$/,
+    'src/content/activities/2024-02-29-C123-123.456.yaml',
   );
   assert.deepEqual(
     result.changes.map((change) =>
@@ -121,4 +122,15 @@ test('fails on Slack errors and incomplete history', async () => {
       }),
     );
   }
+});
+
+test('rejects channel IDs that cannot be used in activity paths', async () => {
+  await assert.rejects(
+    collectSlackActivities({
+      ...options,
+      channel: '../other',
+      fetch: async () =>
+        Response.json({ ok: true, messages: [message(valid)] }),
+    }),
+  );
 });

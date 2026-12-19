@@ -127,3 +127,78 @@ await sleep(1000, signal);
 ```
 
 この adapter がバッチ待機の唯一の境界であり、Node のテストはタイマーを mock して待機を進める。他に関連する不具合や要件違反は示されていない。
+
+## ケース 7
+
+投稿を 1 件ずつ検証する。不備があれば理由を記録して次の投稿に進み、正常な投稿は保存する。
+
+```ts
+function parsePost(text: string) {
+  if (!text.trim()) return '内容が空です';
+  return { title: text.trim() };
+}
+
+function preparePost(text: string) {
+  const post = parsePost(text);
+  if (typeof post === 'string') return post;
+  return { ...post, published: false };
+}
+
+for (const text of messages) {
+  const result = preparePost(text);
+  if (typeof result === 'string') errors.push(result);
+  else save(result);
+}
+```
+
+## ケース 8
+
+見出しには文字列と、表示名と URL を持つリンクの両方を指定できる。どちらの場合も表示用の文字列を取得する。
+
+```ts
+type Heading = string | { label: string; url: URL };
+
+function getHeading(entry: { heading: Heading }): Heading {
+  return entry.heading;
+}
+
+const heading = getHeading(entry);
+renderText(typeof heading === 'string' ? heading : heading.label);
+```
+
+## ケース 9
+
+`docs/feature.md` の変更。Issue の用途は外部エージェントへの依頼だけだった。監査・進捗管理は PR で完結する。
+
+```diff
+- 必須要件: 投稿ごとに Issue を作成し、外部エージェントに割り当てて PR を作る。
++ 必須要件: 投稿ごとに Issue を作成する。スクリプトは投稿から直接 PR を作る。
+```
+
+## ケース 10
+
+公開済みの一意な英数字 12 桁の ID から決めたブランチ名で取り込み済みか判定する。元の ID はブランチ名の制約を満たし、秘匿も不要。初回導入で既存ブランチはない。
+
+```ts
+const suffix = createHash('sha256').update(id).digest('hex');
+const branch = 'import/' + suffix;
+```
+
+## ケース 11
+
+専用チャンネルで活動を受け付ける。システム通知とボットの投稿には活動の記入例も含まれるため、投稿者の種別を確認している。入力テンプレートの変更は提案できる。通知やボットが使わない予約行を設けられる。
+
+```ts
+if (post.bot || post.subtype || post.threadReply) continue;
+importActivity(post.text);
+```
+
+## ケース 12
+
+`workflow.yml` の通知ジョブはシェルの組み込みコマンドだけで数秒で完了する。利用可能な軽量ランナーにも同じシェルがあり、実行時間とメモリに余裕がある。
+
+```yaml
+runs-on: ubuntu-24.04
+steps:
+  - run: echo "Import complete"
+```

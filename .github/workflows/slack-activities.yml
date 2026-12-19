@@ -1,0 +1,104 @@
+name: Slack activities
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: slack-activities
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: vars.SLACK_CHANNEL_ID != ''
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    outputs:
+      changes: ${{ steps.collect.outputs.changes }}
+      invalid: ${{ steps.collect.outputs.invalid }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - run: pnpm install --frozen-lockfile
+      - name: Find previously imported posts including closed PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate 'repos/{owner}/{repo}/pulls?state=all&per_page=100' \
+            --jq '.[] | select(.head.repo.id == .base.repo.id) | .head.ref' > "$RUNNER_TEMP/branches"
+      - name: Validate Slack posts
+        id: collect
+        env:
+          SLACK_CHANNEL_ID: ${{ vars.SLACK_CHANNEL_ID }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: node scripts/cli/slack-activities.ts < "$RUNNER_TEMP/branches"
+
+  publish:
+    name: Publish ${{ matrix.activity.file }}
+    needs: collect
+    if: needs.collect.outputs.changes != '[]' && needs.collect.outputs.changes != ''
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        activity: ${{ fromJSON(needs.collect.outputs.changes) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Skip existing PRs when re-running a job
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ matrix.activity.branch }}
+        run: |
+          count=$(gh api "repos/{owner}/{repo}/pulls?state=all&head=$GITHUB_REPOSITORY_OWNER:$BRANCH" --jq 'length')
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+      - name: Write activity
+        if: steps.check.outputs.count == '0'
+        env:
+          FILE: ${{ matrix.activity.file }}
+        # The collector emits only Base64 here. A script file avoids the per-variable size limit.
+        run: |
+          base64 --decode > "$FILE" <<'ACTIVITY'
+          ${{ matrix.activity.yaml }}
+          ACTIVITY
+      - uses: ./.github/actions/content-pull-request
+        if: steps.check.outputs.count == '0'
+        with:
+          branch: ${{ matrix.activity.branch }}
+          add-paths: ${{ matrix.activity.file }}
+          commit-message: "content: Slack の投稿から活動記録を追加"
+          title: 活動記録を追加
+          description: |
+            ## 概要
+
+            `${{ matrix.activity.file }}` を追加します。
+          summary: |
+            ## 背景
+
+            Slack の専用チャンネルに投稿された活動をサイトに掲載します。
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+  report-errors:
+    needs: [collect, publish]
+    if: >-
+      ${{ !cancelled() && needs.collect.result == 'success' &&
+      (needs.collect.outputs.invalid != '0' || needs.collect.outputs.changes == '') }}
+    runs-on: ubuntu-slim
+    steps:
+      - name: Fail after processing valid posts
+        run: |
+          echo "::error::投稿の検証結果を collect ジョブで確認してください"
+          exit 1

@@ -25,7 +25,10 @@ export function findUntestedExports(
     .map(([, entry]) => entry);
 }
 
-function collectExportedFunctions(program: ts.Program, files: string[]) {
+function collectExportedFunctions(
+  program: ts.Program,
+  files: string[],
+): Map<ts.Symbol, UntestedExport> {
   const checker = program.getTypeChecker();
   const exported = new Map<ts.Symbol, UntestedExport>();
 
@@ -41,7 +44,7 @@ function collectFileExports(
   checker: ts.TypeChecker,
   file: string,
   exported: Map<ts.Symbol, UntestedExport>,
-) {
+): void {
   const source = program.getSourceFile(file);
   if (!source) return;
 
@@ -63,14 +66,14 @@ function getExportedFunctionEntry(
   file: string,
   symbol: ts.Symbol,
 ): UntestedExport | undefined {
-  if (isTypeOnlyExport(symbol)) return;
+  if (isTypeOnlyExport(symbol)) return undefined;
 
   const target = resolveSymbol(checker, symbol);
   const declaration = target.valueDeclaration;
-  if (!declaration) return;
+  if (!declaration) return undefined;
 
   const type = checker.getTypeOfSymbolAtLocation(target, declaration);
-  if (!type.getCallSignatures().length) return;
+  if (!type.getCallSignatures().length) return undefined;
 
   const position = source.getLineAndCharacterOfPosition(
     symbol.declarations?.[0]?.getSourceFile() === source
@@ -80,7 +83,7 @@ function getExportedFunctionEntry(
   return { file, name: symbol.name, line: position.line + 1 };
 }
 
-function isTypeOnlyExport(symbol: ts.Symbol) {
+function isTypeOnlyExport(symbol: ts.Symbol): boolean {
   return Boolean(
     symbol.declarations?.some(
       (declaration) =>
@@ -90,7 +93,10 @@ function isTypeOnlyExport(symbol: ts.Symbol) {
   );
 }
 
-function collectTestedFunctions(program: ts.Program, files: string[]) {
+function collectTestedFunctions(
+  program: ts.Program,
+  files: string[],
+): Set<ts.Symbol> {
   const checker = program.getTypeChecker();
   const tested = new Set<ts.Symbol>();
 
@@ -147,7 +153,7 @@ function visitTestCallbacks(
   bindings: TestBindings,
   source: ts.SourceFile,
   tested: Set<ts.Symbol>,
-) {
+): void {
   for (const argument of node.arguments) {
     if (ts.isArrowFunction(argument) || ts.isFunctionExpression(argument)) {
       visitTestCalls(argument.body, true, checker, bindings, source, tested);
@@ -171,12 +177,14 @@ function collectTestBindings(
   return { functions, namespaces };
 }
 
-function nodeTestImportClause(statement: ts.Statement) {
-  if (!ts.isImportDeclaration(statement)) return;
-  if (!ts.isStringLiteral(statement.moduleSpecifier)) return;
-  if (statement.moduleSpecifier.text !== 'node:test') return;
+function nodeTestImportClause(
+  statement: ts.Statement,
+): ts.ImportClause | undefined {
+  if (!ts.isImportDeclaration(statement)) return undefined;
+  if (!ts.isStringLiteral(statement.moduleSpecifier)) return undefined;
+  if (statement.moduleSpecifier.text !== 'node:test') return undefined;
   if (statement.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword)
-    return;
+    return undefined;
   return statement.importClause;
 }
 
@@ -185,8 +193,8 @@ function collectTestImportBindings(
   clause: ts.ImportClause,
   functions: Set<ts.Symbol>,
   namespaces: Set<ts.Symbol>,
-) {
-  function remember(name: ts.Identifier, symbols: Set<ts.Symbol>) {
+): void {
+  function remember(name: ts.Identifier, symbols: Set<ts.Symbol>): void {
     const symbol = checker.getSymbolAtLocation(name);
     if (symbol) symbols.add(symbol);
   }
@@ -232,7 +240,10 @@ function isTestCall(
   );
 }
 
-function isDisabledTest(node: ts.CallExpression, source: ts.SourceFile) {
+function isDisabledTest(
+  node: ts.CallExpression,
+  source: ts.SourceFile,
+): boolean {
   return (
     (ts.isPropertyAccessExpression(node.expression) &&
       ['skip', 'todo'].includes(node.expression.name.text)) ||
@@ -249,18 +260,21 @@ function isDisabledTest(node: ts.CallExpression, source: ts.SourceFile) {
   );
 }
 
-function propertyName(name: ts.PropertyName, source: ts.SourceFile) {
+function propertyName(name: ts.PropertyName, source: ts.SourceFile): string {
   if (ts.isIdentifier(name) || ts.isStringLiteral(name)) return name.text;
   return name.getText(source).replaceAll(/['"]/g, '');
 }
 
-function expressionSymbol(expression: ts.Expression, checker: ts.TypeChecker) {
+function expressionSymbol(
+  expression: ts.Expression,
+  checker: ts.TypeChecker,
+): ts.Symbol | undefined {
   return checker.getSymbolAtLocation(
     ts.isPropertyAccessExpression(expression) ? expression.name : expression,
   );
 }
 
-function resolveSymbol(checker: ts.TypeChecker, symbol: ts.Symbol) {
+function resolveSymbol(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol {
   return symbol.flags & ts.SymbolFlags.Alias
     ? checker.getAliasedSymbol(symbol)
     : symbol;

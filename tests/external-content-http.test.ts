@@ -40,7 +40,7 @@ function createTestContext(
   remaining: () => number,
   signal = new AbortController().signal,
 ): ExecutionContext {
-  return { signal, remainingMs: remaining, dispose: () => {} };
+  return { signal, remainingMs: remaining, dispose: (): void => {} };
 }
 
 test('fetchFeed maps all service fixtures to normalized feed items without network access', async () => {
@@ -162,7 +162,7 @@ test('runLinkChecks completes batches of five before waiting one second, without
   const pending: (() => void)[] = [];
   const waits: number[] = [];
   let resumeWait!: () => void;
-  const tick = () =>
+  const tick = (): Promise<void> =>
     new Promise<void>((resolve) => {
       setImmediate(resolve);
     });
@@ -491,7 +491,7 @@ test('verifyLink reports an expired global deadline and malformed targets as unv
 });
 
 test('verifyLink classifies HEAD statuses and treats network failures as unverified', async () => {
-  const response = (status: number, headers?: HeadersInit) =>
+  const response = (status: number, headers?: HeadersInit): Response =>
     new Response(null, {
       status,
       ...(headers === undefined ? {} : { headers }),

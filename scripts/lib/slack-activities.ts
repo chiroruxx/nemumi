@@ -20,7 +20,7 @@ const history = z.object({
     .optional(),
 });
 
-function decodeSlack(text: string) {
+function decodeSlack(text: string): string {
   return text
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -29,7 +29,14 @@ function decodeSlack(text: string) {
 
 class InvalidActivityError extends Error {}
 
-function parseActivity(text: string) {
+type Activity = {
+  startDate: string;
+  title: string;
+  types?: string[];
+  url?: string;
+};
+
+function parseActivity(text: string): Activity {
   const match = /^日時:(.*)\nタグ:(.*)\n内容:(.*)\nリンク:(.*)$/.exec(text);
   if (!match)
     throw new InvalidActivityError(
@@ -77,14 +84,16 @@ type Options = {
   fetch?: typeof fetch;
 };
 
-function* activityPosts(messages: z.infer<typeof history>['messages']) {
+type SlackPost = z.infer<typeof history>['messages'][number];
+
+function* activityPosts(messages: SlackPost[]): Generator<SlackPost> {
   for (const { ts, text } of messages) {
     const [firstLine, ...body] = text.split(/\r?\n/);
     if (firstLine === '活動投稿') yield { ts, text: body.join('\n') };
   }
 }
 
-async function* readPosts(options: Options) {
+async function* readPosts(options: Options): AsyncGenerator<SlackPost> {
   const channel = z
     .string()
     .regex(/^[A-Z0-9]+$/)
@@ -106,15 +115,14 @@ async function* readPosts(options: Options) {
   } while (cursor);
 }
 
-function activityTarget(channel: string, ts: string) {
+type ActivityTarget = { id: string; branch: string };
+
+function activityTarget(channel: string, ts: string): ActivityTarget {
   const id = `${channel}-${ts}`;
   return { id, branch: `automation/slack-${id}` };
 }
 
-function prepareChange(
-  target: ReturnType<typeof activityTarget>,
-  text: string,
-): ActivityChange {
+function prepareChange(target: ActivityTarget, text: string): ActivityChange {
   const activity = parseActivity(text);
   return {
     branch: target.branch,
@@ -123,7 +131,9 @@ function prepareChange(
   };
 }
 
-export async function collectSlackActivities(options: Options) {
+export async function collectSlackActivities(
+  options: Options,
+): Promise<{ changes: ActivityChange[]; errors: string[] }> {
   const changes = new Map<string, ActivityChange>();
   const errors: string[] = [];
   for await (const message of readPosts(options)) {

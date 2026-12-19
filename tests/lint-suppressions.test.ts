@@ -4,7 +4,7 @@ import stylelint from 'stylelint';
 
 const globalRule = 'selector-pseudo-class-disallowed-list';
 
-async function lintStyle(css: string) {
+async function lintStyle(css: string): Promise<stylelint.LinterResult> {
   return stylelint.lint({
     code: `<style>\n${css}\n</style>`,
     codeFilename: 'src/lint-suppression-probe.astro',

@@ -5,7 +5,10 @@ import { collectSlackActivities } from '../scripts/lib/slack-activities.ts';
 
 const valid =
   '活動投稿\n日時: 2024-02-29\nタグ: 登壇　\t 勉強会 Go\n内容: A &amp; B: イベント\nリンク: <https://example.com/?a=1&amp;b=2|案内>';
-function message(text: string, ts = '123.456') {
+function message(
+  text: string,
+  ts = '123.456',
+): { type: string; text: string; ts: string } {
   return { type: 'message', text, ts };
 }
 const options = {
@@ -101,10 +104,10 @@ test('rejects malformed templates, dates, empty fields and invalid links', async
 
 test('retries invalid posts until corrected and ignores edits after PR creation', async () => {
   let text = '活動投稿\ninvalid';
-  const fetch = async () =>
+  const fetch = async (): Promise<Response> =>
     Response.json({ ok: true, messages: [message(text)] });
   const existingBranches = new Set<string>();
-  const collect = () =>
+  const collect = (): ReturnType<typeof collectSlackActivities> =>
     collectSlackActivities({ ...options, existingBranches, fetch });
   assert.equal((await collect()).errors.length, 1);
   assert.equal((await collect()).errors.length, 1);

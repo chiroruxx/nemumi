@@ -4,7 +4,10 @@ import {
   type CommonContentOptions,
   type ContentResult,
   defaultContentDirectory,
+  type LinkCheck,
+  type LinkStatus,
   limits,
+  type StoredEntry,
 } from './external-content.ts';
 import {
   readCollection,
@@ -27,7 +30,9 @@ type CheckContentLinksOptions = CommonContentOptions & {
   sleep?: Sleep;
 };
 
-async function readContentLinkChecks(contentDirectory: string) {
+async function readContentLinkChecks(
+  contentDirectory: string,
+): Promise<(LinkCheck & { entry: StoredEntry })[]> {
   const collections = await Promise.all(
     (Object.keys(limits) as Collection[]).map(async (collection) => {
       const entries = await readCollection(collection, contentDirectory);
@@ -64,7 +69,7 @@ export async function checkContentLinks({
     const checked = await runLinkChecks(
       linkChecks,
       linkVerifier ??
-        ((url, configured, execution) =>
+        ((url, configured, execution): Promise<LinkStatus> =>
           verifyLink(url, configured, { context: execution })),
       {
         context,

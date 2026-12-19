@@ -102,7 +102,7 @@ test('pruning ranks saved entries without requesting RSS feeds', async (t) => {
 
   const originalFetch = globalThis.fetch;
   let fetchCalls = 0;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async (): Promise<never> => {
     fetchCalls += 1;
     throw new Error('RSS must not be fetched while pruning');
   };

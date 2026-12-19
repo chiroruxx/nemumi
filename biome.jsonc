@@ -27,6 +27,9 @@
         "noLoopFunc": "error"
       },
       "nursery": {
+        "noMixedReturns": "error",
+        "noMisleadingReturnType": "error",
+        "useExplicitReturnType": "error",
         "noAccidentalBitwiseOperators": "error",
         "noArgumentsCallerOrCallee": "error",
         "noDoubleComparison": "error",

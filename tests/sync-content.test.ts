@@ -244,7 +244,10 @@ test('sync deduplicates identical feed content after fragment normalization rega
     date: new Date(item.date),
     url: new URL('#second', item.url),
   };
-  const run = (contentDirectory: string, items: (typeof item)[]) =>
+  const run = (
+    contentDirectory: string,
+    items: (typeof item)[],
+  ): Promise<void> =>
     syncService('sizu', {
       contentDirectory,
       feedLoader: async () => items,

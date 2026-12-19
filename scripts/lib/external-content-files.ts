@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Stats } from 'node:fs';
 import {
   lstat,
   readdir,
@@ -12,6 +13,7 @@ import YAML from 'yaml';
 import { contentRecordSchema } from '../../src/config/content-schema.ts';
 import {
   type Collection,
+  type ContentData,
   defaultContentDirectory,
   type StoredEntry,
 } from './external-content.ts';
@@ -35,7 +37,7 @@ type ContentFileSystem = {
 
 const defaultFileSystem: ContentFileSystem = { lstat, writeFile, rename, rm };
 
-function parseContentData(value: unknown, file: string) {
+function parseContentData(value: unknown, file: string): ContentData {
   const result = contentRecordSchema.safeParse(value);
   if (!result.success) {
     const issue = result.error.issues[0];
@@ -112,7 +114,7 @@ function validateFileTarget(
 async function readFileMetadata(
   target: string,
   fileSystem: Pick<ContentFileSystem, 'lstat'>,
-) {
+): Promise<Stats | undefined> {
   try {
     return await fileSystem.lstat(target);
   } catch (error) {

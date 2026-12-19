@@ -23,7 +23,7 @@ test('sync CLI can be imported without parsing argv or executing an operation', 
   const originalError = console.error;
   const errors: unknown[][] = [];
   process.argv = ['node', 'sync-content', 'unknown'];
-  console.error = (...values) => errors.push(values);
+  console.error = (...values): number => errors.push(values);
   try {
     await import(
       `${pathToFileURL(path.resolve('scripts/cli/sync-content.ts')).href}?import-test`
@@ -145,7 +145,20 @@ test('link check CLI accepts empty arguments and an optional pnpm separator befo
   }
 });
 
-async function createCliFixture(t: import('node:test').TestContext) {
+type CliFixture = {
+  contentDirectory: string;
+  outputFile: string;
+  requestFile: string;
+  run: (
+    script: string,
+    args: string[],
+    linkStatus?: string,
+  ) => Promise<{ stdout: string; stderr: string }>;
+};
+
+async function createCliFixture(
+  t: import('node:test').TestContext,
+): Promise<CliFixture> {
   const fixtureRoot = await mkdtemp(path.join(os.tmpdir(), 'content-cli-'));
   t.after(() => rm(fixtureRoot, { recursive: true, force: true }));
   const contentDirectory = path.join(fixtureRoot, 'src/content');
@@ -184,7 +197,11 @@ async function createCliFixture(t: import('node:test').TestContext) {
     };
   `,
   );
-  const run = (script: string, args: string[], linkStatus = '200') =>
+  const run = (
+    script: string,
+    args: string[],
+    linkStatus = '200',
+  ): Promise<{ stdout: string; stderr: string }> =>
     runFile(
       process.execPath,
       [

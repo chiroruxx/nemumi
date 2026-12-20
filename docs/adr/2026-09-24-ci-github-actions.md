@@ -13,7 +13,7 @@ Builds（[ホスティングに Cloudflare Workers（Static Assets）を採用�
 
 ## 決定
 
-CI には GitHub Actions を採用し、`.github/workflows/ci.yml` に定義する。
+CI には GitHub Actions を採用し、`.github/workflows/` に定義する。
 
 - PR と `main` へのプッシュで、Lint（`biome ci`）・型チェック（`pnpm check`）・ビルド（`pnpm build`）を実行する。
 - ツールのインストールには `jdx/mise-action` を使い、ローカルと同じ `.node-version` と `mise.toml`

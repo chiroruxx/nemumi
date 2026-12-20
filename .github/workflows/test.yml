@@ -1,0 +1,42 @@
+name: Test
+
+on:
+  pull_request:
+    # 文書と AI 向けの指示はテストの入力に使わない。実行するフックやスクリプトは検証対象に残す。
+    paths-ignore: &ignored
+      - ".agents/**"
+      - ".claude/skills/**"
+      - ".claude/agents/**"
+      - ".codex/agents/**"
+      - ".codex/config.toml"
+      - "docs/**"
+      - "AGENTS.md"
+      - "README.md"
+  push:
+    branches: [main]
+    paths-ignore: *ignored
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Type check and test
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # .node-version（Node.js）と mise.toml（pnpm）に記載したバージョンをインストールする
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: mise run check
+      - run: mise run test

@@ -23,6 +23,8 @@ CI には GitHub Actions を採用し、`.github/workflows/ci.yml` に定義す�
 
 デプロイは引き続き Workers Builds が行い、GitHub Actions からはデプロイしない。
 
+2026-12-20 以降の実行対象は「[変更パスに応じて CI の検査範囲を選ぶ](2026-12-20-scope-ci-by-changed-paths.md)」に従う。
+
 ## 検討した選択肢
 
 | 選択肢                                  | 評価                                                                                   |

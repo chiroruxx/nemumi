@@ -20,6 +20,8 @@ CI で検査できる。
 - Lighthouse レポートを GitHub Actions Artifact として14日間保存する。
 - Lighthouse CI のジョブをマージ必須チェックにする場合は、リポジトリのルールセットにも設定する。
 
+2026-12-20 以降の実行対象は「[変更パスに応じて CI の検査範囲を選ぶ](2026-12-20-scope-ci-by-changed-paths.md)」に従う。
+
 ## 検討した選択肢
 
 | 選択肢                        | 評価                                                                   |

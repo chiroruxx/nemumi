@@ -13,7 +13,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.detect.outputs.scope }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # A PR checkout is a merge commit. A push can span multiple commits.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+      - id: detect
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git diff --no-renames --name-only -z "$BASE" HEAD -- | bash scripts/ci-scope.sh >> "$GITHUB_OUTPUT"
+
   ci:
+    needs: changes
+    if: ${{ !cancelled() }}
     name: Lint, type check and build
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -28,9 +48,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Quality checks
-        run: mise run ci
+        env:
+          SCOPE: ${{ needs.changes.result == 'success' && needs.changes.outputs.scope || 'full' }}
+        run: |
+          case "$SCOPE" in
+            lint) mise run lint ;;
+            test) mise run lint && mise run check && mise run test ;;
+            *) mise run ci ;;
+          esac
 
   lighthouse:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || (needs.changes.outputs.scope != 'lint' && needs.changes.outputs.scope != 'test')) }}
     name: Lighthouse CI
     runs-on: ubuntu-26.04
     timeout-minutes: 15

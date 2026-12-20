@@ -51,7 +51,13 @@ mise run dev
 mise tasks
 ```
 
-CI と Git push 前で共有する検査は `mise run ci` で実行できる。
+Git push 前の全検査は `mise run ci` で実行できる。[GitHub Actions](.github/workflows/ci.yml) では[変更パス](scripts/ci-scope.sh)に応じて検査範囲を選ぶ。
+
+- 文書や AI 向けの指示だけの変更では Lint を実行する。
+- スクリプト、テスト、開発用フックの変更では型チェックとテスト用ビルドを含むテストも実行する。
+- それ以外の変更を含む場合は本番用ビルドと Lighthouse CI も実行する。
+
+[検査範囲の決定理由](docs/adr/2026-12-20-scope-ci-by-changed-paths.md)
 
 ## ライセンス
 

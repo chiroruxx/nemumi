@@ -202,3 +202,42 @@ runs-on: ubuntu-24.04
 steps:
   - run: echo "Import complete"
 ```
+
+## ケース 13
+
+毎時、最新の公開記事 10 件を表示する。記事は毎日増える。API は公開記事を新しい順に返し、`limit` を指定すると先頭から指定件数だけを返す。省略時は全件を返す。
+
+```ts
+const articles = await api.listPublishedArticles();
+render(articles.slice(0, 10));
+```
+
+## ケース 14
+
+注文一覧の各行に同じ店舗名を表示する。注文は 1 件以上あり、店舗名は処理中に変わらない。`getStore` は呼ぶたびに外部 API にリクエストを送る。
+
+```ts
+for (const order of orders) {
+  const store = await api.getStore(storeId);
+  renderRow(order, store.name);
+}
+```
+
+## ケース 15
+
+管理画面を開いたときだけ、メモリ上にある最大 7 件の曜日別設定から有効な曜日を表示する。
+
+```ts
+const active = settings.filter((setting) => setting.enabled);
+render(active.map((setting) => setting.day));
+```
+
+## ケース 16
+
+毎晩、全会員の登録情報を照合する。過去の登録も予告なく修正される。API は全件をページ単位で返し、更新日時や差分を提供しない。照合には各会員の全項目が必要で、処理は制限時間内に完了する。
+
+```ts
+for await (const page of api.memberPages()) {
+  for (const member of page) reconcile(member);
+}
+```

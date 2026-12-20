@@ -9,7 +9,7 @@ import { createContentDirectory } from './helpers/content-fixture.ts';
 const executions: [string, (contentDirectory: string) => Promise<unknown>][] = [
   [
     'sync',
-    (contentDirectory) =>
+    (contentDirectory): Promise<void> =>
       syncService('sizu', {
         contentDirectory,
         executionBudgetMs: 1000,
@@ -18,7 +18,7 @@ const executions: [string, (contentDirectory: string) => Promise<unknown>][] = [
   ],
   [
     'link check',
-    (contentDirectory) =>
+    (contentDirectory): ReturnType<typeof checkContentLinks> =>
       checkContentLinks({
         contentDirectory,
         executionBudgetMs: 1000,

@@ -8,7 +8,10 @@ import { promisify } from 'node:util';
 import ts from 'typescript';
 import { findUntestedExports } from '../scripts/lib/exported-function-tests.ts';
 
-function createFixture(contents: Record<string, string>) {
+function createFixture(contents: Record<string, string>): {
+  program: ts.Program;
+  files: Parameters<typeof findUntestedExports>[1];
+} {
   const root = path.resolve('tests/fixtures/exported-functions');
   const files = new Map(
     Object.entries(contents).map(([name, text]) => [
@@ -23,10 +26,10 @@ function createFixture(contents: Record<string, string>) {
     allowImportingTsExtensions: true,
   };
   const host = ts.createCompilerHost(options);
-  host.fileExists = (file) => files.has(file);
-  host.readFile = (file) => files.get(file);
-  host.directoryExists = () => true;
-  host.getSourceFile = (file, languageVersion) => {
+  host.fileExists = (file): boolean => files.has(file);
+  host.readFile = (file): string | undefined => files.get(file);
+  host.directoryExists = (): boolean => true;
+  host.getSourceFile = (file, languageVersion): ts.SourceFile | undefined => {
     const text = files.get(file);
     return text === undefined
       ? undefined
@@ -243,7 +246,7 @@ test('the CLI fails for an untested export and succeeds after adding a direct te
     path.join(root, 'src/api.ts'),
     'export function missing() {}',
   );
-  const run = () =>
+  const run = (): Promise<{ stdout: string; stderr: string }> =>
     promisify(execFile)(
       process.execPath,
       [path.resolve('scripts/cli/check-exported-function-tests.ts')],

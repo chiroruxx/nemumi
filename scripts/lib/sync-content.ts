@@ -174,7 +174,7 @@ export async function syncService(
     );
     const loadFeed =
       feedLoader ??
-      ((configured, execution) =>
+      ((configured, execution): Promise<FeedItem[]> =>
         fetchFeed(configured, { context: execution }));
     const currentFeed = await loadFeed(service, context);
     const writes = createSyncWrites({

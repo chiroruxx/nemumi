@@ -4,6 +4,7 @@ import Parser from 'rss-parser';
 import { contentDateSchema } from '../../src/config/content-schema.ts';
 import { formatDateInSiteTimeZone } from '../../src/config/site-time.ts';
 import {
+  type FeedItem,
   getService,
   type LinkCheck,
   type LinkStatus,
@@ -69,7 +70,10 @@ function publicationDate(value: string): Date {
   return contentDateSchema.parse(formatDateInSiteTimeZone(instant));
 }
 
-async function parseFeedXml(xml: string, service: Service) {
+async function parseFeedXml(
+  xml: string,
+  service: Service,
+): Promise<FeedItem[]> {
   const parsed = await new Parser().parseString(xml);
   if (!parsed.items.length)
     throw new Error(`${service.label} RSS feed is empty`);
@@ -88,7 +92,10 @@ async function parseFeedXml(xml: string, service: Service) {
   });
 }
 
-export async function fetchFeed(service: Service, runtime: HttpRuntime = {}) {
+export async function fetchFeed(
+  service: Service,
+  runtime: HttpRuntime = {},
+): Promise<FeedItem[]> {
   const body = await ky(service.feed, {
     fetch: runtime.fetch,
     signal: runtime.context?.signal,
@@ -143,7 +150,8 @@ async function runLinkCheckBatches(
   statuses: Map<string, LinkStatus>,
   { context, batchIntervalMs = 1000, sleep: wait = sleep }: LinkCheckRunOptions,
 ): Promise<void> {
-  const expired = () => context.signal.aborted || context.remainingMs() <= 0;
+  const expired = (): boolean =>
+    context.signal.aborted || context.remainingMs() <= 0;
   for (
     let offset = 0;
     offset < entries.length && !expired();

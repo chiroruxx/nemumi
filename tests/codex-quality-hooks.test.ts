@@ -18,7 +18,7 @@ const repositoryRoot = process.cwd();
 const hookMatcher = JSON.parse(
   await readFile(path.join(repositoryRoot, '.codex', 'hooks.json'), 'utf8'),
 ).hooks.PostToolUse[0].matcher as string;
-const matchesHook = (toolName: string) =>
+const matchesHook = (toolName: string): boolean =>
   new RegExp(hookMatcher).test(toolName);
 assert.ok(matchesHook('apply_patch'));
 assert.ok(matchesHook('Bash'));
@@ -30,7 +30,7 @@ function command(
   args: string[],
   cwd: string,
   env?: NodeJS.ProcessEnv,
-) {
+): string {
   const result = spawnSync(file, args, { cwd, env, encoding: 'utf8' });
   assert.equal(
     result.status,
@@ -139,7 +139,7 @@ test('the Codex hook checks unknown edit paths read-only, caches successful cont
       input: string,
       shouldSucceed = true,
       failBiome = false,
-    ) => {
+    ): void => {
       const result = spawnSync(process.execPath, [hookPath], {
         cwd: repository,
         env: { ...environment, BIOME_HOOK_FAIL: failBiome ? '1' : '' },
@@ -148,7 +148,7 @@ test('the Codex hook checks unknown edit paths read-only, caches successful cont
       });
       assert.equal(result.status, shouldSucceed ? 0 : 2, result.stderr);
     };
-    const logLines = async () => {
+    const logLines = async (): Promise<string[]> => {
       try {
         return (await readFile(fakeMise.log, 'utf8')).trim().split('\n');
       } catch {
@@ -280,7 +280,7 @@ test('setup.sh installs Lefthook hooks, stays idempotent, and preserves existing
     );
     await chmod(fakePnpm, 0o755);
 
-    const prepareRepository = async (root: string) => {
+    const prepareRepository = async (root: string): Promise<void> => {
       await mkdir(root, { recursive: true });
       command('git', ['init', '--quiet'], root);
       await mkdir(path.join(root, 'scripts'), { recursive: true });

@@ -1,4 +1,5 @@
-import { appendFile, readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { appendFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { collectSlackActivities } from '../lib/slack-activities.ts';
 
@@ -10,20 +11,39 @@ const env = z
   })
   .parse(process.env);
 
-const branches = await readFile('/dev/stdin', 'utf8');
 const { changes, errors } = await collectSlackActivities({
   channel: env.SLACK_CHANNEL_ID,
   token: env.SLACK_BOT_TOKEN,
-  existingBranches: new Set(branches.split('\n')),
+  findBranches(query) {
+    const branches = execFileSync(
+      'gh',
+      [
+        'pr',
+        'list',
+        '--state',
+        'all',
+        '--search',
+        query,
+        '--limit',
+        '1000',
+        '--json',
+        'headRefName,isCrossRepository',
+        '--jq',
+        '.[] | select(.isCrossRepository == false) | .headRefName',
+      ],
+      { encoding: 'utf8' },
+    );
+    return new Set(branches.trim().split('\n'));
+  },
 });
 for (const error of errors) console.error(`::error::${error}`);
 
-// Stay below the Actions matrix and UTF-16 job output limits. The next run picks up the rest.
+// Stay below the Actions UTF-16 job output limit.
 const batch = [];
 let size = 0;
 for (const change of changes) {
   size += JSON.stringify(change).length + 1;
-  if (batch.length === 256 || size > 480_000) break;
+  if (size > 480_000) break;
   batch.push(change);
 }
 await appendFile(

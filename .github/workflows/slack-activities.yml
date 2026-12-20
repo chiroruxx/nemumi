@@ -28,18 +28,13 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
       - run: pnpm install --frozen-lockfile
-      - name: Find previously imported posts including closed PRs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api --paginate 'repos/{owner}/{repo}/pulls?state=all&per_page=100' \
-            --jq '.[] | select(.head.repo.id == .base.repo.id) | .head.ref' > "$RUNNER_TEMP/branches"
-      - name: Validate Slack posts
+      - name: Find unprocessed Slack posts and validate them
         id: collect
         env:
+          GH_TOKEN: ${{ github.token }}
           SLACK_CHANNEL_ID: ${{ vars.SLACK_CHANNEL_ID }}
           SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
-        run: node scripts/cli/slack-activities.ts < "$RUNNER_TEMP/branches"
+        run: node scripts/cli/slack-activities.ts
 
   publish:
     name: Publish ${{ matrix.activity.file }}

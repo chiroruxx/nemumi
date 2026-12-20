@@ -14,7 +14,7 @@ function message(
 const options = {
   channel: 'C123',
   token: 'token',
-  existingBranches: new Set<string>(),
+  findBranches: (): Set<string> => new Set(),
 };
 
 test('collects marked posts across pages and reports invalid posts alongside valid YAML', async () => {
@@ -25,6 +25,7 @@ test('collects marked posts across pages and reports invalid posts alongside val
       assert.equal(request.headers.get('Authorization'), 'Bearer token');
       const params = new URL(request.url).searchParams;
       assert.equal(params.get('channel'), 'C123');
+      assert.equal(params.get('limit'), params.has('cursor') ? '5' : '10');
       if (!params.get('cursor'))
         return Response.json({
           ok: true,
@@ -90,16 +91,64 @@ test('rejects malformed templates, dates, empty fields and invalid links', async
     valid.replace(/リンク:.*/, 'リンク: bad'),
     valid.replace(/リンク:.*/, 'リンク: javascript:alert(1)'),
   ];
+  for (const text of invalid) {
+    const result = await collectSlackActivities({
+      ...options,
+      fetch: async () => Response.json({ ok: true, messages: [message(text)] }),
+    });
+    assert.equal(result.errors.length, 1, text);
+    assert.deepEqual(result.changes, []);
+  }
+});
+
+test('counts all ten messages before filtering and skips PR search without activities', async () => {
+  const result = await collectSlackActivities({
+    ...options,
+    findBranches: () => assert.fail('unexpected PR search'),
+    fetch: async (input) => {
+      const params = new URL(new Request(input).url).searchParams;
+      assert.equal(params.get('limit'), '10');
+      assert.equal(params.has('cursor'), false);
+      return Response.json({
+        ok: true,
+        messages: Array.from({ length: 10 }, (_, i) =>
+          message('雑談', `${20 - i}.0`),
+        ),
+        has_more: true,
+        response_metadata: { next_cursor: 'older' },
+      });
+    },
+  });
+  assert.deepEqual(result, { changes: [], errors: [] });
+});
+
+test('searches since the oldest marked post in UTC and skips only exact matches before validation', async () => {
+  const queries: string[] = [];
   const result = await collectSlackActivities({
     ...options,
     fetch: async () =>
       Response.json({
         ok: true,
-        messages: invalid.map((text, i) => message(text, `${i}.0`)),
+        messages: [
+          message(valid, '172800.000'),
+          message('活動投稿', '172799.999999'),
+          message('雑談', '1.000'),
+        ],
       }),
+    findBranches: (query) => {
+      queries.push(query);
+      return new Set([
+        'automation/slack-C123-172799.999999',
+        'automation/slack-C123-172800.0001',
+      ]);
+    },
   });
-  assert.equal(result.errors.length, invalid.length);
-  assert.deepEqual(result.changes, []);
+  assert.deepEqual(queries, ['created:>=1970-01-02 head:automation/slack-']);
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(
+    result.changes.map((change) => change.branch),
+    ['automation/slack-C123-172800.000'],
+  );
 });
 
 test('retries invalid posts until corrected and ignores edits after PR creation', async () => {
@@ -108,7 +157,11 @@ test('retries invalid posts until corrected and ignores edits after PR creation'
     Response.json({ ok: true, messages: [message(text)] });
   const existingBranches = new Set<string>();
   const collect = (): ReturnType<typeof collectSlackActivities> =>
-    collectSlackActivities({ ...options, existingBranches, fetch });
+    collectSlackActivities({
+      ...options,
+      findBranches: () => existingBranches,
+      fetch,
+    });
   assert.equal((await collect()).errors.length, 1);
   assert.equal((await collect()).errors.length, 1);
   text = valid;

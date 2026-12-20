@@ -14,8 +14,7 @@ concurrency:
 
 jobs:
   lint:
-    # main の必須チェック名を維持する。型チェックとビルドは別ワークフローで実行する。
-    name: Lint, type check and build
+    name: Lint
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:

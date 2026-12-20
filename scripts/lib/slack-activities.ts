@@ -80,7 +80,7 @@ type ActivityChange = { branch: string; file: string; yaml: string };
 type Options = {
   channel: string;
   token: string;
-  existingBranches: Set<string>;
+  findBranches: (query: string) => Set<string>;
   fetch?: typeof fetch;
 };
 
@@ -93,33 +93,56 @@ function* activityPosts(messages: SlackPost[]): Generator<SlackPost> {
   }
 }
 
-async function* readPosts(options: Options): AsyncGenerator<SlackPost> {
+const messageLimit = 10;
+
+async function readPage(
+  options: Options,
+  limit: number,
+  cursor: string,
+): Promise<z.infer<typeof history>> {
   const channel = z
     .string()
     .regex(/^[A-Z0-9]+$/)
     .parse(options.channel);
+  const response = await ky
+    .get('https://slack.com/api/conversations.history', {
+      headers: { Authorization: `Bearer ${options.token}` },
+      searchParams: {
+        channel,
+        limit,
+        ...(cursor && { cursor }),
+      },
+      fetch: options.fetch ?? globalThis.fetch,
+    })
+    .json();
+  return history.parse(response);
+}
+
+async function readPosts(options: Options): Promise<SlackPost[]> {
+  const messages: SlackPost[] = [];
   let cursor = '';
   do {
-    const response = await ky
-      .get('https://slack.com/api/conversations.history', {
-        headers: { Authorization: `Bearer ${options.token}` },
-        searchParams: { channel, limit: 200, cursor },
-        fetch: options.fetch ?? globalThis.fetch,
-      })
-      .json();
-    const page = history.parse(response);
-    yield* activityPosts(page.messages);
+    const page = await readPage(
+      options,
+      messageLimit - messages.length,
+      cursor,
+    );
+    messages.push(...page.messages.slice(0, messageLimit - messages.length));
+    if (messages.length === messageLimit) break;
     cursor = page.response_metadata?.next_cursor ?? '';
     if (page.has_more && !cursor)
       throw new Error('Slack の次ページを取得できません');
   } while (cursor);
+  return [...activityPosts(messages)];
 }
+
+const branchPrefix = 'automation/slack-';
 
 type ActivityTarget = { id: string; branch: string };
 
 function activityTarget(channel: string, ts: string): ActivityTarget {
   const id = `${channel}-${ts}`;
-  return { id, branch: `automation/slack-${id}` };
+  return { id, branch: `${branchPrefix}${id}` };
 }
 
 function prepareChange(target: ActivityTarget, text: string): ActivityChange {
@@ -131,14 +154,18 @@ function prepareChange(target: ActivityTarget, text: string): ActivityChange {
   };
 }
 
-export async function collectSlackActivities(
-  options: Options,
-): Promise<{ changes: ActivityChange[]; errors: string[] }> {
+type Collection = { changes: ActivityChange[]; errors: string[] };
+
+function prepareChanges(
+  channel: string,
+  posts: SlackPost[],
+  existingBranches: Set<string>,
+): Collection {
   const changes = new Map<string, ActivityChange>();
   const errors: string[] = [];
-  for await (const message of readPosts(options)) {
-    const target = activityTarget(options.channel, message.ts);
-    if (options.existingBranches.has(target.branch)) continue;
+  for (const message of posts) {
+    const target = activityTarget(channel, message.ts);
+    if (existingBranches.has(target.branch)) continue;
     try {
       changes.set(target.id, prepareChange(target, message.text));
     } catch (error) {
@@ -147,4 +174,17 @@ export async function collectSlackActivities(
     }
   }
   return { changes: [...changes.values()], errors };
+}
+
+export async function collectSlackActivities(
+  options: Options,
+): Promise<Collection> {
+  const posts = await readPosts(options);
+  if (!posts.length) return { changes: [], errors: [] };
+  const oldest = Math.min(...posts.map((post) => Math.floor(Number(post.ts))));
+  const since = new Date(oldest * 1000).toISOString().slice(0, 10);
+  const existingBranches = options.findBranches(
+    `created:>=${since} head:${branchPrefix}`,
+  );
+  return prepareChanges(options.channel, posts, existingBranches);
 }

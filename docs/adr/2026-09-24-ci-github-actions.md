@@ -13,7 +13,7 @@ Builds（[ホスティングに Cloudflare Workers（Static Assets）を採用�
 
 ## 決定
 
-CI には GitHub Actions を採用し、`.github/workflows/ci.yml` に定義する。
+CI には GitHub Actions を採用し、`.github/workflows/` に定義する。
 
 - PR と `main` へのプッシュで、Lint（`biome ci`）・型チェック（`pnpm check`）・ビルド（`pnpm build`）を実行する。
 - ツールのインストールには `jdx/mise-action` を使い、ローカルと同じ `.node-version` と `mise.toml`
@@ -22,6 +22,8 @@ CI には GitHub Actions を採用し、`.github/workflows/ci.yml` に定義す�
 - ワークフローの権限は `contents: read` のみとする。
 
 デプロイは引き続き Workers Builds が行い、GitHub Actions からはデプロイしない。
+
+2026-12-20 以降の実行対象は「[変更パスに応じて CI の検査範囲を選ぶ](2026-12-20-scope-ci-by-changed-paths.md)」に従う。
 
 ## 検討した選択肢
 
@@ -45,4 +47,4 @@ CI には GitHub Actions を採用し、`.github/workflows/ci.yml` に定義す�
   - 将来、RSS 取得のための定期再ビルドなども同じ仕組みで追加できる。
 - **注意点**
   - Action をコミット SHA で固定しているため、更新は手動か、Step 8 で導入する依存更新ツールで行う。
-  - ルールセットの必須チェックには、ジョブ名 `Lint, type check and build` を指定する。ジョブ名を変えた場合はルールセットも更新する。
+  - ルールセットの必須チェックには、常に実行する Lint ジョブを指定する。ジョブ名を変えた場合はルールセットも更新する。

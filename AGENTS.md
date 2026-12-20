@@ -2,10 +2,10 @@
 
 - AGENTS.md は毎回読み込まれるため、記載は最小限にする。
 
-## Pull Request
+## [Pull Request](.agents/skills/create-pull-request/SKILL.md)
 
 - PR は単一の責務に分ける。
-- 分割した PR 間に依存関係がある場合は、依存先のブランチを base にした Stacked Pull Request として作成する。
+- 分割した PR 間に依存関係がある場合は、依存先のブランチを base とし、GitHub 上で依存順に同一のスタックに登録されていること。
 - PR 本文には[テンプレート](.github/PULL_REQUEST_TEMPLATE.md)を使い、「概要」「背景」を記載する。「詳細」は必要な場合のみ追加する。
 
 ## Markdown

@@ -26,6 +26,8 @@ upstream 未設定、ローカルブランチを upstream とするもの、リ�
 
 ## 開始時
 
+Git のリモート操作には [GitHub 操作スキル](../github-operations/SKILL.md)の認証手順を適用する。
+
 削除を依頼された場合は、候補の調査前に `git switch main` でローカルの `main` に切り替える。
 既に `main` にいる場合は切り替え不要。切り替え前のブランチは、それだけを理由に保護しない。
 

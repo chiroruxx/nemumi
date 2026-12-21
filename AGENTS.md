@@ -1,6 +1,7 @@
 # AGENTS.md
 
 - AGENTS.md は毎回読み込まれるため、記載は最小限にする。
+- `gh` と Git のリモート操作には [GitHub 操作スキル](.agents/skills/github-operations/SKILL.md)を使い、AI 専用の認証に失敗したら人間用の認証に切り替えず停止する。
 
 ## [Pull Request](.agents/skills/create-pull-request/SKILL.md)
 

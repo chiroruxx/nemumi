@@ -5,6 +5,8 @@ description: GitHub で PR を作成するときや、既存の PR をスタッ�
 
 # Pull Request の作成
 
+以下の `gh` と Git のリモート操作には [GitHub 操作スキル](../github-operations/SKILL.md)の認証手順を適用する。
+
 ## 変更範囲と提出先
 
 1. [AGENTS.md](../../../AGENTS.md) に従って変更を責務ごとに分け、必要な検査とローカルレビューを済ませる。
@@ -34,7 +36,7 @@ stack_number=$(gh api repos/{owner}/{repo}/pulls/103 --jq '.stack.number // empt
   gh api "repos/{owner}/{repo}/stacks/$stack_number" --jq '.pull_requests[] | [.number, .base.ref, .head.ref] | @tsv'
 ```
 
-対象の PR がすべて同じスタックに依存順で並び、各後続 PR の base が直前の head と一致することを確認する。スタック番号が空、順序が違う、取得に失敗したなど、登録を確認できない場合は完了扱いにしない。CLI が使えない場合は [GitHub の PR 画面](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-stacked-pull-requests)からも登録できる。
+対象の PR がすべて同じスタックに依存順で並び、各後続 PR の base が直前の head と一致することを確認する。スタック番号が空、順序が違う、取得に失敗したなど、登録を確認できない場合は完了扱いにしない。CLI が使えない場合、人間は [GitHub の PR 画面](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-stacked-pull-requests)からも登録できる。
 
 ## 完了確認
 

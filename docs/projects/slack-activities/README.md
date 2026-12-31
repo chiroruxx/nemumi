@@ -7,7 +7,7 @@
 
 Slack から活動を記録できるようにする。
 
-[投稿テンプレートと要件](requirements.md) · [初期設定](setup.md) · [AI 作業メモ](notes.md)
+[投稿テンプレートと要件](requirements.md) · [初期設定](setup.md) · [AI 作業メモ](ai-notes.md)
 
 ## 背景
 

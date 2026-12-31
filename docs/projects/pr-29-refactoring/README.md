@@ -17,4 +17,4 @@ RSS の重複やリンクの転送など、外部サービスの応答によっ�
 2. [#39](https://github.com/chiroruxx/nemumi/pull/39) と [#40](https://github.com/chiroruxx/nemumi/pull/40) で、変更計画と入出力、HTTP 通信と未確認結果の扱いを整理した。
 3. [#44](https://github.com/chiroruxx/nemumi/pull/44) と [#45](https://github.com/chiroruxx/nemumi/pull/45) で、CLI・ワークフローの契約、静的検査とテストを整理した。
 
-6 件の PR の main への反映をもって、リファクタリングは完了。候補一覧、各 PR の検証結果、当時の本番運用確認項目は [作業メモ](notes.md) を参照。現在の運用手順は [コンテンツ自動更新の運用](../../operations/auto-update.md) を参照。
+6 件の PR の main への反映をもって、リファクタリングは完了。当時の候補一覧と検証記録は[履歴](history.md)を参照。現在の仕様は[コンテンツ自動更新の要件](../auto-update/requirements.md)、運用手順は[運用文書](../../operations/auto-update.md)、AI作業方針は[AI作業メモ](ai-notes.md)を参照。

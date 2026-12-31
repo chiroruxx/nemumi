@@ -1,4 +1,6 @@
-# PR #29 のリファクタリング 作業メモ
+# PR #29 リファクタリングの当時の記録
+
+> これはレビュー時の候補・実装経緯・検証記録です。完了済みの履歴であり、現在の必須条件や実装指示ではありません。
 
 対象: [PR #29 — feat: automate external content synchronization and pruning](https://github.com/chiroruxx/nemumi/pull/29)。
 確認日: 2026-10-13。PR #29 の比較元は `5340f47693dd1c39598c5ffb7167c2ad29bb260a`、比較先は

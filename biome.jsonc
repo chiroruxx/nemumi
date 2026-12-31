@@ -104,7 +104,7 @@
     },
     // Astro 内の CSS Lint は Stylelint に集約するため、Biome では無効にする。
     {
-      "includes": ["src/**/*.astro"],
+      "includes": ["src/**/*.astro", ".storybook/**/*.astro"],
       "css": {
         "linter": {
           "enabled": false

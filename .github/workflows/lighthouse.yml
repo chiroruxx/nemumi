@@ -7,6 +7,7 @@ on:
       - ".agents/**"
       - ".claude/**"
       - ".codex/**"
+      - ".storybook/**"
       - "docs/**"
       - "AGENTS.md"
       - "README.md"

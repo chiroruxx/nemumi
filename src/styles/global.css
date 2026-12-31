@@ -1,49 +1,6 @@
 :root {
   color-scheme: dark;
 
-  /* Theme roles */
-  --color-background: #1c1b32;
-  --color-surface: #302b43;
-  --color-primary: #b6a9e7;
-  --color-secondary: #f7d99a;
-
-  --color-on-background-strong: rgb(241 239 255 / 100%);
-  --color-on-background: rgb(241 239 255 / 86%);
-  --color-on-background-weak: rgb(241 239 255 / 66%);
-  --color-on-surface-strong: rgb(241 239 255 / 100%);
-  --color-on-surface: rgb(241 239 255 / 86%);
-  --color-on-surface-weak: rgb(241 239 255 / 66%);
-  --color-on-primary-strong: rgb(28 27 50 / 100%);
-  --color-on-primary: rgb(28 27 50 / 86%);
-  --color-on-primary-weak: rgb(28 27 50 / 66%);
-  --color-on-secondary-strong: rgb(28 27 50 / 100%);
-  --color-on-secondary: rgb(28 27 50 / 86%);
-  --color-on-secondary-weak: rgb(28 27 50 / 66%);
-
-  /* Supporting roles */
-  --color-outline: #403e59;
-  --color-outline-variant: #696782;
-  --color-focus: #9886dc;
-  --color-surface-hover: color-mix(
-    in srgb,
-    var(--color-surface),
-    var(--color-on-surface-strong) 8%
-  );
-  --color-surface-focus: color-mix(
-    in srgb,
-    var(--color-surface),
-    var(--color-on-surface-strong) 12%
-  );
-
-  /* Decorative colors */
-  --decoration-mask-black: #000;
-  --decoration-white: #fff;
-  --decoration-page-glow: #302d50;
-  --decoration-shadow: #0e0d1c66;
-  --decoration-background-star-lavender: #e8ddff61;
-  --decoration-background-star-violet: #cfc5ff61;
-  --decoration-background-star-pale: #ded7ff61;
-  --decoration-background-star-gold: #fff1c861;
   --motion-duration: 200ms;
   font-family: var(--font-dm-sans), var(--font-noto-sans-jp), sans-serif;
   font-synthesis: none;

@@ -7,7 +7,12 @@ export default (args: { production?: boolean }): KnipConfiguration => ({
     // The Codex edit hook uses mise to run the repository-pinned Biome CLI.
     'mise',
   ],
-  project: ['**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts,astro}!', '!tests/**!'],
+  project: [
+    '**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts,astro}!',
+    '!tests/**!',
+    // カタログ専用のAstro部品は本番の入口から利用しないため、通常モードで検証する。
+    '!.storybook/**/*.astro!',
+  ],
   ignoreDependencies: [
     // Cloudflare Workers Builds invokes Wrangler from its deployment environment.
     'wrangler',

@@ -1,0 +1,5 @@
+/* Astro コンポーネントをサイトと同じ背景色で確認する。 */
+body .docs-story {
+  color: var(--color-on-background-strong);
+  background: var(--color-background);
+}

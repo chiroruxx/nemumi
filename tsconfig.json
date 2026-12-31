@@ -1,7 +1,8 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"],
+  "include": [".astro/types.d.ts", "**/*", ".storybook/**/*"],
+  // 生成済みのサイトとカタログには型チェック対象のソースが含まれない。
+  "exclude": ["dist", "storybook-static"],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,

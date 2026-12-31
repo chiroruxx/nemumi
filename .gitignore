@@ -31,3 +31,7 @@ pnpm-debug.log*
 
 # local scratch files
 tmp/
+
+# local Storybook output
+storybook-static/
+debug-storybook.log

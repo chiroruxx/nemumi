@@ -16,6 +16,10 @@ run = "pnpm install"
 description = "開発サーバを起動する"
 run = "pnpm dev"
 
+[tasks.storybook]
+description = "デザインカタログをローカルで起動する"
+run = "pnpm storybook"
+
 [tasks.build]
 description = "本番用にビルドする"
 run = "pnpm build"

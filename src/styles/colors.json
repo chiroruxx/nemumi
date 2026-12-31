@@ -1,0 +1,118 @@
+{
+  "color-background": {
+    "value": "#1c1b32",
+    "description": "ページ背景"
+  },
+  "color-surface": {
+    "value": "#302b43",
+    "description": "カードの背景"
+  },
+  "color-primary": {
+    "value": "#b6a9e7",
+    "description": "メインのアクセント"
+  },
+  "color-secondary": {
+    "value": "#f7d99a",
+    "description": "サブのアクセント"
+  },
+  "color-on-background-strong": {
+    "value": "rgb(241 239 255 / 100%)",
+    "description": "ページ背景の上の文字色（強）"
+  },
+  "color-on-background": {
+    "value": "rgb(241 239 255 / 86%)",
+    "description": "ページ背景の上の文字色（標準）"
+  },
+  "color-on-background-weak": {
+    "value": "rgb(241 239 255 / 66%)",
+    "description": "ページ背景の上の文字色（弱）"
+  },
+  "color-on-surface-strong": {
+    "value": "rgb(241 239 255 / 100%)",
+    "description": "カードの背景の上の文字色（強）"
+  },
+  "color-on-surface": {
+    "value": "rgb(241 239 255 / 86%)",
+    "description": "カードの背景の上の文字色（標準）"
+  },
+  "color-on-surface-weak": {
+    "value": "rgb(241 239 255 / 66%)",
+    "description": "カードの背景の上の文字色（弱）"
+  },
+  "color-on-primary-strong": {
+    "value": "rgb(28 27 50 / 100%)",
+    "description": "メインのアクセントの上の文字色（強）"
+  },
+  "color-on-primary": {
+    "value": "rgb(28 27 50 / 86%)",
+    "description": "メインのアクセントの上の文字色（標準）"
+  },
+  "color-on-primary-weak": {
+    "value": "rgb(28 27 50 / 66%)",
+    "description": "メインのアクセントの上の文字色（弱）"
+  },
+  "color-on-secondary-strong": {
+    "value": "rgb(28 27 50 / 100%)",
+    "description": "サブのアクセントの上の文字色（強）"
+  },
+  "color-on-secondary": {
+    "value": "rgb(28 27 50 / 86%)",
+    "description": "サブのアクセントの上の文字色（標準）"
+  },
+  "color-on-secondary-weak": {
+    "value": "rgb(28 27 50 / 66%)",
+    "description": "サブのアクセントの上の文字色（弱）"
+  },
+  "color-outline": {
+    "value": "#403e59",
+    "description": "境界線"
+  },
+  "color-outline-variant": {
+    "value": "#696782",
+    "description": "強調した境界線"
+  },
+  "color-focus": {
+    "value": "#9886dc",
+    "description": "キーボードフォーカス"
+  },
+  "color-surface-hover": {
+    "value": "color-mix(in srgb, var(--color-surface), var(--color-on-surface-strong) 8%)",
+    "description": "カードのホバー時の背景"
+  },
+  "color-surface-focus": {
+    "value": "color-mix(in srgb, var(--color-surface), var(--color-on-surface-strong) 12%)",
+    "description": "カードのフォーカス時の背景"
+  },
+  "decoration-mask-black": {
+    "value": "#000",
+    "description": "装飾のマスク"
+  },
+  "decoration-white": {
+    "value": "#fff",
+    "description": "装飾の明るい色"
+  },
+  "decoration-page-glow": {
+    "value": "#302d50",
+    "description": "背景の光"
+  },
+  "decoration-shadow": {
+    "value": "#0e0d1c66",
+    "description": "装飾の影"
+  },
+  "decoration-background-star-lavender": {
+    "value": "#e8ddff61",
+    "description": "背景の星（ラベンダー）"
+  },
+  "decoration-background-star-violet": {
+    "value": "#cfc5ff61",
+    "description": "背景の星（すみれ色）"
+  },
+  "decoration-background-star-pale": {
+    "value": "#ded7ff61",
+    "description": "背景の星（淡い紫）"
+  },
+  "decoration-background-star-gold": {
+    "value": "#fff1c861",
+    "description": "背景の星（ゴールド）"
+  }
+}

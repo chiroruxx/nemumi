@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
+import colors from '../src/styles/colors.json' with { type: 'json' };
 
 const outputDirectory = 'dist-test';
 
@@ -57,6 +58,21 @@ test('all generated pages include Japanese document metadata', () => {
       page,
       /<meta name="description" content="[^"]+"/,
       `${filePath} should have a description`,
+    );
+  }
+});
+
+test('both built pages use all design color tokens', () => {
+  for (const page of [homePage, notFoundPage]) {
+    const declaredColors = new Set(
+      [...page.matchAll(/--((?:color|decoration)-[\w-]+):/g)].map(
+        ([, name]) => name,
+      ),
+    );
+    assert.deepEqual(declaredColors, new Set(Object.keys(colors)));
+    assert.ok(
+      page.includes(`--color-background:${colors['color-background'].value}`),
+      'The built CSS should use the background color from the token definition',
     );
   }
 });
